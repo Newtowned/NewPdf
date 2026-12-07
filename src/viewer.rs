@@ -35,6 +35,11 @@ actions!(
         MenuShortcuts,
         MenuEditConfig,
         MenuReloadConfig,
+        MenuHide,
+        MenuHideOthers,
+        MenuShowAll,
+        MenuMinimize,
+        MenuCloseWindow,
         MenuQuit,
     ]
 );
@@ -1108,6 +1113,39 @@ impl PdfViewer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let key = event.keystroke.key.as_str();
+        let key_char = event.keystroke.key_char.as_deref();
+        let mods = event.keystroke.modifiers;
+        let cmd = mods.platform;
+
+        if cmd && !mods.control && !mods.shift {
+            match key {
+                "h" if mods.alt => {
+                    cx.hide_other_apps();
+                    return;
+                }
+                "h" if !mods.alt => {
+                    cx.hide();
+                    return;
+                }
+                "m" if !mods.alt => {
+                    window.minimize_window();
+                    return;
+                }
+                "w" if !mods.alt => {
+                    self.save_current_position();
+                    window.remove_window();
+                    return;
+                }
+                "q" if !mods.alt => {
+                    self.save_current_position();
+                    cx.quit();
+                    return;
+                }
+                _ => {}
+            }
+        }
+
         match self.overlay {
             ActiveOverlay::RecentPicker => {
                 self.handle_picker_key(event, window, cx);
@@ -1127,11 +1165,6 @@ impl PdfViewer {
             }
             ActiveOverlay::None => {}
         }
-
-        let key = event.keystroke.key.as_str();
-        let key_char = event.keystroke.key_char.as_deref();
-        let mods = event.keystroke.modifiers;
-        let cmd = mods.platform;
 
         if key == "?" || key_char == Some("?") || (key == "/" && mods.shift && !cmd) {
             self.overlay = ActiveOverlay::KeybindingsHelp;
@@ -2058,6 +2091,11 @@ impl Render for PdfViewer {
             .on_action(cx.listener(|v, _: &MenuShortcuts, w, cx| v.execute_command(CommandId::ShowKeybindings, w, cx)))
             .on_action(cx.listener(|v, _: &MenuEditConfig, w, cx| v.execute_command(CommandId::OpenConfigEditor, w, cx)))
             .on_action(cx.listener(|v, _: &MenuReloadConfig, w, cx| v.execute_command(CommandId::ReloadConfig, w, cx)))
+            .on_action(cx.listener(|_v, _: &MenuMinimize, w, _cx| w.minimize_window()))
+            .on_action(cx.listener(|v, _: &MenuCloseWindow, w, _cx| {
+                v.save_current_position();
+                w.remove_window();
+            }))
             .on_action(cx.listener(|v, _: &MenuQuit, w, cx| v.execute_command(CommandId::Quit, w, cx)))
             .on_key_down(cx.listener(Self::handle_key_down))
             .on_scroll_wheel(cx.listener(Self::handle_scroll_wheel))
@@ -2077,6 +2115,10 @@ fn build_app_menus() -> Vec<Menu> {
                 MenuItem::action("Reload Configuration", MenuReloadConfig),
                 MenuItem::separator(),
                 MenuItem::os_submenu("Services", SystemMenuType::Services),
+                MenuItem::separator(),
+                MenuItem::action("Hide NewPdf", MenuHide),
+                MenuItem::action("Hide Others", MenuHideOthers),
+                MenuItem::action("Show All", MenuShowAll),
                 MenuItem::separator(),
                 MenuItem::action("Quit NewPdf", MenuQuit),
             ],
@@ -2110,6 +2152,13 @@ fn build_app_menus() -> Vec<Menu> {
             ],
         },
         Menu {
+            name: "Window".into(),
+            items: vec![
+                MenuItem::action("Minimize", MenuMinimize),
+                MenuItem::action("Close Window", MenuCloseWindow),
+            ],
+        },
+        Menu {
             name: "Help".into(),
             items: vec![MenuItem::action("Keyboard Shortcuts", MenuShortcuts)],
         },
@@ -2132,6 +2181,15 @@ pub fn run_app(launch: ViewerLaunch) {
     });
 
     app.run(move |cx: &mut App| {
+        cx.on_action(|_: &MenuHide, cx| {
+            cx.hide();
+        });
+        cx.on_action(|_: &MenuHideOthers, cx| {
+            cx.hide_other_apps();
+        });
+        cx.on_action(|_: &MenuShowAll, cx| {
+            cx.unhide_other_apps();
+        });
         cx.on_action(|_: &MenuQuit, cx| {
             cx.quit();
         });

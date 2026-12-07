@@ -1,6 +1,6 @@
 cask "newpdf" do
-  version "0.1.0"
-  sha256 "3ab476cf797d449919ee51a21304ba0ae265df6ff709ecb3bdd58e44f4a06519"
+  version "0.1.1"
+  sha256 "9bc1d5e95a388971bf189e4814e4871226c82f253f530199daa4850fa34194f2"
 
   url "https://github.com/Newtowned/NewPdf/releases/download/v#{version}/NewPdf-#{version}-macos-arm64.zip"
   name "NewPdf"

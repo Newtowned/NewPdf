@@ -21,7 +21,7 @@ brew upgrade --cask newpdf
 
 ### 2. Prebuilt macOS App (GitHub Releases)
 
-1. Download `NewPdf-0.1.0-macos-arm64.zip` from [GitHub Releases](https://github.com/Newtowned/NewPdf/releases/latest).
+1. Download `NewPdf-0.1.1-macos-arm64.zip` from [GitHub Releases](https://github.com/Newtowned/NewPdf/releases/latest).
 2. Unzip `NewPdf.app` into `/Applications/`.
 3. Remove the quarantine attribute if prompted by Gatekeeper:
 
@@ -84,6 +84,8 @@ cargo run -- --check samples/demo.pdf
 | `Cmd+R` | Open configuration file in your editor |
 | `:` | Open searchable Command Palette (shows all actions & keybinds) |
 | `?` | Show all keyboard shortcuts |
+| `Cmd+H` / `Cmd+Option+H` | Hide NewPdf / Hide other apps |
+| `Cmd+M` / `Cmd+W` | Minimize / Close window |
 | `q` / `Cmd+Q` | Save position and quit |
 | Trackpad / `Cmd+Scroll` | Smooth pan / zoom |
 
